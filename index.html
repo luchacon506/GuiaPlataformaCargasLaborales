@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Guía · Plataforma de Cargas Laborales · AyA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root{
+    --navy:#192953; --navy2:#243a6b; --gold:#CFAD66; --gold2:#f3dfaa;
+    --bg:#F5F7FB; --white:#fff; --ink:#1a1a2e; --soft:#4a5568;
+    --border:#d1d9e6; --ok:#2e7d32; --warn:#ed6c02; --danger:#c62828; --info:#1565c0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--ink);background:#e8ecf3}
+  /* Botones flotantes */
+  .toolbar{position:fixed;top:12px;right:12px;z-index:999;display:flex;gap:8px}
+  .toolbar button{padding:10px 16px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:14px}
+  .tb-pdf{background:var(--gold);color:var(--navy)}
+  .tb-print{background:var(--navy);color:var(--gold)}
+  /* Página A4 */
+  .page{
+    width:210mm;min-height:297mm;padding:16mm;background:var(--white);
+    margin:16px auto;box-shadow:0 8px 30px rgba(0,0,0,.12);position:relative;
+    page-break-after:always;overflow:hidden;
+  }
+  .page:last-child{page-break-after:auto}
+  /* Portada */
+  .cover{
+    background:linear-gradient(140deg,var(--navy) 0%,#0d1832 55%,#1a2d5c 100%);
+    color:#fff;padding:24mm 20mm;display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .cover-logo{width:96px;height:96px;margin-bottom:18mm;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+  .cover h1{font-size:44px;font-weight:800;color:var(--gold);line-height:1.1;letter-spacing:-.5px}
+  .cover h2{font-size:20px;font-weight:400;color:#cdd6e8;margin-top:8px}
+  .cover .divider{width:120px;height:4px;background:var(--gold);border-radius:2px;margin:22px 0}
+  .cover .tag{display:inline-block;background:rgba(207,173,102,.15);border:1px solid var(--gold);color:var(--gold);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-bottom:20px}
+  .cover p{font-size:15px;color:#cdd6e8;max-width:150mm;line-height:1.6}
+  .cover .foot{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(255,255,255,.15);padding-top:14px;font-size:12px;color:#9fb0d0}
+  .cover .foot strong{color:var(--gold);display:block;font-size:13px}
+  /* Encabezado de sección */
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:10px;border-bottom:3px solid var(--gold)}
+  .sec-num{background:var(--navy);color:var(--gold);width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex-shrink:0}
+  .sec-head h2{font-size:22px;color:var(--navy);font-weight:800}
+  .sec-head p{font-size:12px;color:var(--soft)}
+  h3{color:var(--navy);font-size:16px;margin:14px 0 8px}
+  h4{color:var(--navy);font-size:13px;margin:10px 0 6px}
+  p,li{font-size:12.5px;line-height:1.55;color:#2a3550}
+  ul{padding-left:18px}
+  li{margin-bottom:4px}
+  .lead{font-size:14px;color:#2a3550;line-height:1.65}
+  /* Caja destacada */
+  .highlight{background:#f0f4fa;border-left:4px solid var(--gold);padding:12px 16px;border-radius:6px;margin:12px 0}
+  .highlight strong{color:var(--navy)}
+  .callout-info{background:#e3f2fd;border-left:4px solid var(--info);padding:10px 14px;border-radius:6px;margin:10px 0;font-size:12px;color:#0d47a1}
+  /* Marco tipo navegador (pantallazo) */
+  .frame{border-radius:10px;overflow:hidden;box-shadow:0 6px 24px rgba(25,41,83,.18);border:1px solid var(--border);margin:12px 0;position:relative}
+  .frame-chrome{background:linear-gradient(#e8ebf0,#dde2ea);padding:8px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #c8d0dc}
+  .dots{display:flex;gap:6px}
+  .dots span{width:11px;height:11px;border-radius:50%}
+  .dots .r{background:#ff5f57}.dots .y{background:#febc2e}.dots .g{background:#28c840}
+  .urlbar{flex:1;background:#fff;border-radius:12px;padding:4px 12px;font-size:10.5px;color:#5a6478;display:flex;align-items:center;gap:6px;border:1px solid #d0d6e0}
+  .urlbar::before{content:'🔒';font-size:10px}
+  /* UI Mockup (dentro del frame) */
+  .mock{background:var(--bg);padding:0;font-size:11px}
+  .mock-header{background:linear-gradient(135deg,var(--navy),var(--navy2));padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .mock-brand{display:flex;align-items:center;gap:10px}
+  .mock-logo{width:32px;height:32px;border-radius:8px;background:var(--navy);display:flex;align-items:center;justify-content:center;border:2px solid var(--gold);color:var(--gold);font-weight:800;font-size:15px}
+  .mock-brand h5{color:var(--gold);font-size:12px;font-weight:800;line-height:1}
+  .mock-brand small{color:#cdd6e8;font-size:8.5px;display:block}
+  .mock-actions{display:flex;gap:5px}
+  .mock-actions button{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:4px 9px;border-radius:5px;font-size:9px;font-weight:700;cursor:default}
+  .mock-actions .primary{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+  .mock-nav{background:#fff;border-bottom:2px solid var(--gold);display:flex;padding:0 6px;gap:0;overflow:hidden}
+  .mock-nav span{padding:8px 11px;font-size:10px;font-weight:700;color:var(--soft);border-bottom:2px solid transparent;white-space:nowrap}
+  .mock-nav span.active{color:var(--navy);border-bottom-color:var(--gold)}
+  .mock-body{padding:12px 14px}
+  .mock-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+  .mock-kpi{background:#fff;border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:7px;padding:9px 6px;text-align:center}
+  .mock-kpi .v{font-size:20px;font-weight:800;color:var(--navy);line-height:1}
+  .mock-kpi .l{font-size:8.5px;color:var(--soft);font-weight:700;text-transform:uppercase;margin-top:3px;letter-spacing:.3px}
+  .mock-kpi.danger .v{color:var(--danger)}
+  .mock-kpi.warn .v{color:var(--warn)}
+  .mock-kpi.ok .v{color:var(--ok)}
+  .mock-export{display:flex;gap:6px;margin-bottom:10px}
+  .mock-export button{padding:6px 12px;border-radius:6px;font-size:10px;font-weight:700;border:none;cursor:default;display:inline-flex;align-items:center;gap:5px}
+  .mock-export .excel{background:var(--navy);color:#fff}
+  .mock-export .word{background:var(--navy);color:#fff}
+  .mock-export .pdf{background:var(--navy);color:#fff}
+  .mock-pills{display:flex;gap:5px;margin-bottom:9px;flex-wrap:wrap}
+  .mock-pill{padding:3px 10px;border-radius:12px;font-size:9.5px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--soft)}
+  .mock-pill.active{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+  .mock-search{margin-bottom:9px}
+  .mock-search input{width:100%;padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:10px;background:var(--bg);color:var(--soft)}
+  .mock-table{width:100%;border-collapse:collapse;font-size:10px;background:#fff;border-radius:7px;overflow:hidden}
+  .mock-table th{background:var(--navy);color:var(--gold);padding:7px 8px;text-align:left;font-weight:700;font-size:9.5px}
+  .mock-table td{padding:6px 8px;border-bottom:1px solid var(--border);color:#2a3550}
+  .mock-table tr:nth-child(even) td{background:#f8fafd}
+  .mock-badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:9px;font-weight:800;white-space:nowrap}
+  .b-normal{background:#e8f5e9;color:var(--ok)}
+  .b-alta{background:#fff3e0;color:var(--warn)}
+  .b-muyalta{background:#fbe9e7;color:#d84315}
+  .b-excede{background:#ffebee;color:var(--danger)}
+  .bar{height:8px;background:#e0e6f0;border-radius:4px;overflow:hidden;display:inline-block;width:70px;vertical-align:middle}
+  .bar i{display:block;height:100%}
+  .fill-ok{background:var(--ok)}.fill-alta{background:var(--warn)}.fill-muyalta{background:#d84315}.fill-excede{background:var(--danger)}
+  /* Anotaciones sobre el mockup */
+  .ann{position:absolute;background:var(--gold);color:var(--navy);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #fff}
+  .legend{background:#f8fafd;border:1px solid var(--border);border-radius:7px;padding:10px 14px;margin-top:6px}
+  .legend ol{padding-left:22px;margin:0}
+  .legend li{font-size:11.5px;margin-bottom:3px;color:#2a3550}
+  .legend li strong{color:var(--navy)}
+  /* Grids */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+  .benefit{background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px 14px;border-left:4px solid var(--gold);box-shadow:0 2px 6px rgba(25,41,83,.05)}
+  .benefit .icon{font-size:22px;margin-bottom:6px}
+  .benefit h4{margin:0 0 4px;font-size:13px}
+  .benefit p{font-size:11.5px;color:#3a4560;line-height:1.5;margin:0}
+  /* Tabla de factores */
+  .factor-table{width:100%;border-collapse:collapse;font-size:11px;margin:10px 0}
+  .factor-table th{background:var(--navy);color:var(--gold);padding:7px 9px;text-align:left;font-size:10.5px}
+  .factor-table td{padding:6px 9px;border-bottom:1px solid var(--border)}
+  .factor-table tr:nth-child(even) td{background:#f8fafd}
+  .factor-table .max{color:var(--gold);font-weight:800}
+  /* Semáforo */
+  .semaforo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+  .sema-card{border-radius:8px;padding:14px 10px;text-align:center;color:#fff;font-weight:700}
+  .sema-card .range{font-size:19px;font-weight:800;display:block;margin-bottom:4px}
+  .sema-card .lbl{font-size:11px;opacity:.95}
+  .s-ok{background:linear-gradient(135deg,#2e7d32,#4caf50)}
+  .s-alta{background:linear-gradient(135deg,#ed6c02,#ff9800)}
+  .s-muyalta{background:linear-gradient(135deg,#d84315,#ff5722)}
+  .s-excede{background:linear-gradient(135deg,#c62828,#e53935)}
+  /* Flujo */
+  .flow{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+  .flow-step{display:flex;align-items:center;gap:12px}
+  .flow-num{width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+  .flow-box{flex:1;background:#f0f4fa;border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:6px;padding:9px 14px;font-size:12px}
+  .flow-box strong{color:var(--navy);display:block;font-size:12.5px;margin-bottom:2px}
+  .flow-arrow{text-align:center;color:var(--gold);font-size:18px;font-weight:800;line-height:1;margin:-4px 0 -2px 46px;text-align:left}
+  /* Footer de página */
+  .pg-foot{position:absolute;bottom:8mm;left:16mm;right:16mm;display:flex;justify-content:space-between;font-size:9.5px;color:#8a94a8;border-top:1px solid #e4e8f0;padding-top:5px}
+  .pg-foot strong{color:var(--navy)}
+  /* Cierre */
+  .closing{background:linear-gradient(140deg,var(--navy),#0d1832);color:#fff;padding:24mm 20mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  .closing h2{color:var(--gold);font-size:30px;font-weight:800;margin-bottom:14px}
+  .closing p{color:#cdd6e8;font-size:14px;max-width:150mm;line-height:1.7;margin-bottom:10px}
+  .closing .badge-row{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+  .closing .badge-row span{background:rgba(207,173,102,.15);border:1px solid var(--gold);color:var(--gold);padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700}
+  /* Impresión */
+  @media print{
+    body{background:#fff}
+    .toolbar{display:none}
+    .page{margin:0;box-shadow:none;width:210mm;min-height:297mm}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="tb-print" onclick="window.print()">🖨 Imprimir / Guardar como PDF</button>
+  <button class="tb-pdf" onclick="downloadPDF()">📥 Descargar PDF</button>
+</div>
+
+<div id="report">
+
+<!-- ============ PORTADA ============ -->
+<div class="page cover">
+  <div>
+    <svg class="cover-logo" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#CFAD66"/><stop offset="1" stop-color="#f3dfaa"/></linearGradient></defs>
+      <rect x="4" y="4" width="120" height="120" rx="28" fill="#0d1832"/>
+      <path d="M24 82a40 40 0 0 1 80 0" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M64 82 88 49" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="64" cy="82" r="7" fill="#05AEE1"/>
+      <rect x="26" y="94" width="13" height="17" rx="3" fill="#05AEE1"/>
+      <rect x="48" y="88" width="13" height="23" rx="3" fill="#CFAD66"/>
+      <rect x="70" y="98" width="13" height="13" rx="3" fill="#fff"/>
+      <rect x="92" y="90" width="10" height="21" rx="3" fill="#05AEE1"/>
+    </svg>
+    <div class="tag">GUÍA DE USO Y FUNCIONALIDAD</div>
+    <h1>Plataforma de<br>Cargas Laborales</h1>
+    <h2>Mapeo referencial de la carga de los recursos</h2>
+    <div class="divider"></div>
+    <p>Herramienta institucional para visualizar, evaluar y prevenir la sobrecarga de los recursos humanos de la UEN Programación y Control, mediante factores ponderados por rol y trazabilidad con BPIP.</p>
+  </div>
+  <div class="foot">
+    <div><strong>UEN Programación y Control</strong>Instituto Costarricense de Acueductos y Alcantarillados</div>
+    <div style="text-align:right"><strong>Versión 1.0</strong>Documento de referencia · 2025</div>
+  </div>
+</div>
+
+<!-- ============ PÁGINA 2 · ¿QUÉ ES? ============ -->
+<div class="page">
+  <div class="sec-head">
+    <div class="sec-num">1</div>
+    <div><h2>¿Qué es la Plataforma?</h2><p>Concepto, propósito y alcance</p></div>
+  </div>
+
+  <p class="lead">La <strong>Plataforma de Cargas Laborales</strong> es una aplicación web que permite <strong>mapear de forma referencial</strong> la carga que cada recurso (persona) de la UEN Programación y Control soporta en un momento dado, considerando la <strong>cantidad</strong> de actividades asignadas y las <strong>características técnicas</strong> de cada una de ellas.</p>
+
+  <div class="highlight">
+    <strong>🎯 Mapeo referencial de cargas:</strong> cada persona queda vinculada a sus actividades mediante identificadores trazables (BPIP, ID, rol). El resultado es un <em>mapa</em> vivo que responde: <em>¿quién tiene qué encima, cuánto pesa y con qué referencia?</em>
+  </div>
+
+  <h3>¿Qué problema resuelve?</h3>
+  <div class="grid-2">
+    <div class="benefit"><div class="icon">⚠️</div><h4>Antes</h4><p>La asignación de proyectos dependía de la percepción del jefe. No existía una medida objetiva de la carga por recurso ni alertas tempranas de sobrecarga.</p></div>
+    <div class="benefit"><div class="icon">✅</div><h4>Con la plataforma</h4><p>Cada actividad se pondera con factores técnicos; la carga por persona se calcula automáticamente y se clasifica en un semáforo (Normal → Excede).</p></div>
+  </div>
+
+  <h3>¿Quién la usa?</h3>
+  <ul>
+    <li><strong>Jefaturas y coordinadores</strong> — para decidir asignaciones con criterio objetivo.</li>
+    <li><strong>Líderes de Proyecto</strong> — para visualizar su portafolio y su carga consolidada.</li>
+    <li><strong>Diseñadores, Dibujantes/Modeladores, Presupuestistas y Formuladores</strong> — para conocer su carga y simular nuevas asignaciones.</li>
+    <li><strong>UEN Programación y Control</strong> — para reportar cargas en formatos institucionales (Excel, Word, PDF).</li>
+  </ul>
+
+  <h3>Roles reconocidos</h3>
+  <div class="mock-pills" style="margin-top:6px">
+    <span class="mock-pill active">Líder de Proyecto</span>
+    <span class="mock-pill active">Diseñador</span>
+    <span class="mock-pill active">Dibujante/Modelador</span>
+    <span class="mock-pill active">Presupuestista</span>
+    <span class="mock-pill active">Formulador</span>
+  </div>
+
+  <div class="pg-foot"><span><strong>Plataforma de Cargas Laborales</strong> · UEN Programación y Control</span><span>Página 2</span></div>
+</div>
+
+<!-- ============ PÁGINA 3 · BENEFICIOS ============ -->
+<div class="page">
+  <div class="sec-head">
+    <div class="sec-num">2</div>
+    <div><h2>Beneficios</h2><p>Qué gana la institución al usar la plataforma</p></div>
+  </div>
+
+  <p class="lead">Ocho beneficios concretos que justifican la adopción de la herramienta en la gestión diaria de la UEN.</p>
+
+  <div class="grid-2">
+    <div class="benefit">
+      <div class="icon">🗺️</div>
+      <h4>Mapeo referencial de cargas</h4>
+      <p>Cada recurso queda asociado a sus actividades por <strong>BPIP, ID y rol</strong>. El mapa permite responder preguntas de trazabilidad: <em>¿quién tiene el proyecto 123456? ¿qué carga implica? ¿cuál es su estado?</em></p>
+    </div>
+    <div class="benefit">
+      <div class="icon">🛡️</div>
+      <h4>Prevención de sobrecargas</h4>
+      <p>El semáforo (Normal / Alta / Muy alta / Excede) alerta antes de que un recurso supere su capacidad máxima. Se acabó la asignación «a ciegas».</p>
+    </div>
+    <div class="benefit">
+      <div class="icon">📊</div>
+      <h4>Visibilidad en tiempo real</h4>
+      <p>El Dashboard consolida KPIs: personas activas, actividades, sobrecargas, cargas muy altas y actividades críticas. Un vistazo al estado global.</p>
+    </div>
+    <div class="benefit">
+      <div class="icon">🧪</div>
+      <h4>Simulación antes de asignar</h4>
+      <p>El Simulador permite <strong>probar una nueva asignación</strong> y ver el impacto en la carga resultante y la decisión sugerida (asignar / revisar / no asignar).</p>
+    </div>
+    <div class="benefit">
+      <div class="icon">🎛️</div>
+      <h4>Factores diferenciados por rol</h4>
+      <p>Líder, Diseñador, Dibujante, Presupuestista y Formulador tienen <strong>factores propios</strong>. La ponderación es justa con la naturaleza de cada rol.</p>
+    </div>
+    <div class="benefit">
+      <div class="icon">🔗</div>
+      <h4>Trazabilidad con BPIP</h4>
+      <p>Cada actividad se referencia con su código BPIP (hasta 6 dígitos). Los informes exportados conservan la referencia para auditoría interna.</p>
+    </div>
+    <div class="benefit">
+      <div class="icon">📤</div>
+      <h4>Exportación institucional</h4>
+      <p>Informes en <strong>Excel (.xlsx) real</strong>, <strong>Word (.docx) real</strong> y <strong>PDF real</strong>, listos para presentar a jefatura o archivar. Respaldo JSON completo.</p>
+    </div>
+    <div class="benefit">
+      <div class="icon">⚖️</div>
+      <h4>Gobernanza con Ley 10159</h4>
+      <p>Los factores se inspiran en la <strong>Ley Marco de Empleo Público (art. 31)</strong> y en la metodología MIDEPLAN de medición de cargas de trabajo.</p>
+    </div>
+  </div>
+
+  <div class="callout-info">💡 <strong>En una frase:</strong> la plataforma convierte una decisión subjetiva («¿le doy este proyecto?») en una decisión <strong>trazable, cuantificada y documentada</strong>.</div>
+
+  <div class="pg-foot"><span><strong>Plataforma de Cargas Laborales</strong> · UEN Programación y Control</span><span>Página 3</span></div>
+</div>
+
+<!-- ============ PÁGINA 4 · DASHBOARD ============ -->
+<div class="page">
+  <div class="sec-head">
+    <div class="sec-num">3</div>
+    <div><h2>Pantalla: Dashboard</h2><p>Vista ejecutiva y punto de partida</p></div>
+  </div>
+
+  <p class="lead">El Dashboard es la primera pantalla. Muestra los <strong>indicadores clave</strong> y la tabla de carga por persona. Desde aquí se <strong>exportan los informes</strong> y se accede a cada detalle expandible.</p>
+
+  <div class="frame">
+    <div class="frame-chrome">
+      <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+      <div class="urlbar">Plataforma de Cargas Laborales · AyA — Dashboard</div>
+    </div>
+    <div class="mock">
+      <div class="mock-header">
+        <div class="mock-brand"><div class="mock-logo">AyA</div><div><h5>Plataforma de Cargas Laborales</h5><small>UEN Programación y Control</small></div></div>
+        <div class="mock-actions"><button>⬇ Exportar JSON</button><button>⬆ Importar</button><button>💻 Instalar</button></div>
+      </div>
+      <div class="mock-nav">
+        <span class="active">Dashboard</span><span>Personas</span><span>Actividades</span><span>Consolidado</span><span>Simulador</span><span>Parámetros</span><span>Factores</span><span>Ayuda</span>
+      </div>
+      <div class="mock-body">
+        <div class="mock-kpis">
+          <div class="mock-kpi"><div class="v">12</div><div class="l">Personas activas</div></div>
+          <div class="mock-kpi"><div class="v">34</div><div class="l">Actividades</div></div>
+          <div class="mock-kpi danger"><div class="v">2</div><div class="l">Sobre capacidad</div></div>
+          <div class="mock-kpi warn"><div class="v">3</div><div class="l">Carga muy alta</div></div>
+          <div class="mock-kpi warn"><div class="v">5</div><div class="l">Críticas</div></div>
+        </div>
+        <div class="mock-export">
+          <button class="excel">📊 Excel (.xlsx)</button>
+          <button class="word">📄 Word (.docx)</button>
+          <button class="pdf">📕 PDF</button>
+        </div>
+        <div class="mock-search"><input placeholder="Buscar por nombre o rol..." readonly></div>
+        <div class="mock-pills">
+          <span class="mock-pill active">Todos</span><span class="mock-pill">Líderes</span><span class="mock-pill">Diseñadores</span><span class="mock-pill">Dibujantes</span>
+        </div>
+        <table class="mock-table">
+          <thead><tr><th>Persona</th><th>Rol</th><th>Act.</th><th>Carga</th><th>%</th><th>Estado</th><th>Crít.</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ana Jiménez</strong></td><td>Líder de Proyecto</td><td>3</td><td><strong>145</strong></td><td><span class="bar"><i class="fill-excede" style="width:100%"></i></span> 145%</td><td><span class="mock-badge b-excede">Excede capacidad</span></td><td>2</td><td>NO ASIGNAR</td></tr>
+            <tr><td><strong>Sofía Vega</strong></td><td>Formulador</td><td>3</td><td><strong>88</strong></td><td><span class="bar"><i class="fill-muyalta" style="width:88%"></i></span> 88%</td><td><span class="mock-badge b-muyalta">Muy alta</span></td><td>1</td><td>REVISAR</td></tr>
+            <tr><td><strong>Carlos Mora</strong></td><td>Diseñador</td><td>4</td><td><strong>78</strong></td><td><span class="bar"><i class="fill-alta" style="width:78%"></i></span> 78%</td><td><span class="mock-badge b-alta">Alta</span></td><td>1</td><td>REVISAR</td></tr>
+            <tr><td><strong>María Solís</strong></td><td>Dibujante/Modelador</td><td>5</td><td><strong>55</strong></td><td><span class="bar"><i class="fill-ok" style="width:55%"></i></span> 55%</td><td><span class="mock-badge b-normal">Normal</span></td><td>0</td><td>Puede evaluar</td></tr>
+            <tr><td><strong>Luis Pérez</strong></td><td>Presupuestista</td><td>2</td><td><strong>42</strong></td><td><span class="bar"><i class="fill-ok" style="width:42%"></i></span> 42%</td><td><span class="mock-badge b-normal">Normal</span></td><td>0</td><td>Puede evaluar</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <ol>
+      <li><strong>KPIs:</strong> resumen global en 5 indicadores. Cambian de color si hay alertas.</li>
+      <li><strong>Botones de exportación:</strong> descargan informes reales en Excel (.xlsx), Word (.docx) y PDF.</li>
+      <li><strong>Tabla por persona:</strong> carga total, % de capacidad y estado del semáforo.</li>
+      <li><strong>Acción sugerida:</strong> «NO ASIGNAR», «REVISAR», «Puede evaluar nueva asignación».</li>
+      <li><strong>Fila expandible:</strong> clic en la persona → se ven sus actividades con BPIP.</li>
+    </ol>
+  </div>
+
+  <div class="pg-foot"><span><strong>Plataforma de Cargas Laborales</strong> · UEN Programación y Control</span><span>Página 4</span></div>
+</div>
+
+<!-- ============ PÁGINA 5 · PERSONAS ============ -->
+<div class="page">
+  <div class="sec-head">
+    <div class="sec-num">4</div>
+    <div><h2>Pantalla: Personas</h2><p>Catálogo de recursos y sus roles</p></div>
+  </div>
+
+  <p class="lead">Gestiona el <strong>catálogo de personas</strong>: nombre, rol, unidad, cargo, capacidad máxima y estado activo. El rol determina qué factores se aplicarán al evaluar sus actividades.</p>
+
+  <div class="frame">
+    <div class="frame-chrome">
+      <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+      <div class="urlbar">Plataforma de Cargas Laborales · AyA — Personas</div>
+    </div>
+    <div class="mock">
+      <div class="mock-header">
+        <div class="mock-brand"><div class="mock-logo">AyA</div><div><h5>Plataforma de Cargas Laborales</h5><small>UEN Programación y Control</small></div></div>
+        <div class="mock-actions"><button>⬇ Exportar</button><button>⬆ Importar</button><button>💻 Instalar</button></div>
+      </div>
+      <div class="mock-nav">
+        <span>Dashboard</span><span class="active">Personas</span><span>Actividades</span><span>Consolidado</span><span>Simulador</span><span>Parámetros</span><span>Factores</span><span>Ayuda</span>
+      </div>
+      <div class="mock-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h4 style="margin:0;color:var(--navy)">Catálogo de personas</h4>
+          <button style="background:var(--gold);color:var(--navy);border:none;padding:6px 12px;border-radius:6px;font-weight:700;font-size:10px">+ Nueva persona</button>
+        </div>
+        <div style="background:#e3f2fd;border-left:3px solid var(--info);padding:7px 10px;border-radius:5px;font-size:10px;color:#0d47a1;margin-bottom:9px">Los factores de carga dependen del rol de cada persona.</div>
+        <table class="mock-table">
+          <thead><tr><th>ID</th><th>Nombre</th><th>Rol</th><th>Unidad</th><th>Cargo</th><th>Capacidad</th><th>Activo</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Ana Jiménez</strong></td><td>Líder de Proyecto</td><td>Programación</td><td>Ing. Civil</td><td>100</td><td><span class="mock-badge b-normal">Sí</span></td><td>Editar / Eliminar</td></tr>
+            <tr><td>2</td><td><strong>Carlos Mora</strong></td><td>Diseñador</td><td>Diseño</td><td>Ing. Civil</td><td>100</td><td><span class="mock-badge b-normal">Sí</span></td><td>Editar / Eliminar</td></tr>
+            <tr><td>3</td><td><strong>María Solís</strong></td><td>Dibujante/Modelador</td><td>Diseño</td><td>Técnica Dibujo</td><td>100</td><td><span class="mock-badge b-normal">Sí</span></td><td>Editar / Eliminar</td></tr>
+            <tr><td>4</td><td><strong>Luis Pérez</strong></td><td>Presupuestista</td><td>Costos</td><td>Ing. Costos</td><td>100</td><td><span class="mock-badge b-normal">Sí</span></td><td>Editar / Eliminar</td></tr>
+            <tr><td>5</td><td><strong>Sofía Vega</strong></td><td>Formulador</td><td>Formulación</td><td>Ing. Ambiental</td><td>100</td><td><span class="mock-badge b-normal">Sí</span></td><td>Editar / Eliminar</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h4>¿Qué puede hacer aquí?</h4>
+      <ul>
+        <li>Crear, editar y eliminar personas.</li>
+        <li>Asignar un <strong>rol</strong> (define los factores).</li>
+        <li>Definir la <strong>capacidad máxima</strong> de carga (default 100).</li>
+        <li>Marcar personas como <strong>activas / inactivas</strong>.</li>
+        <li>Buscar y filtrar por rol.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Roles disponibles</h4>
+      <ul>
+        <li><strong>Líder de Proyecto</strong> — gestión y coordinación.</li>
+        <li><strong>Diseñador</strong> — diseño técnico y documentación.</li>
+        <li><strong>Dibujante/Modelador</strong> — planos y modelos (CAD/BIM).</li>
+        <li><strong>Presupuestista</strong> — estimación y costos.</li>
+        <li><strong>Formulador</strong> — estudios de preinversión.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pg-foot"><span><strong>Plataforma de Cargas Laborales</strong> · UEN Programación y Control</span><span>Página 5</span></div>
+</div>
+
+<!-- ============ PÁGINA 6 · ACTIVIDADES ============ -->
+<div class="page">
+  <div class="sec-head">
+    <div class="sec-num">5</div>
+    <div><h2>Pantalla: Actividades / Proyectos</h2><p>El corazón de la ponderación</p></div>
+  </div>
+
+  <p class="lead">Registra cada actividad o proyecto con su <strong>BPIP</strong>, la persona asignada y los <strong>factores técnicos</strong> que determinan su carga. Los factores <strong>se adaptan automáticamente al rol</strong> de la persona seleccionada.</p>
+
+  <div class="frame">
+    <div class="frame-chrome">
+      <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+      <div class="urlbar">Plataforma de Cargas Laborales · AyA — Actividades</div>
+    </div>
+    <div class="mock">
+      <div class="mock-header">
+        <div class="mock-brand"><div class="mock-logo">AyA</div><div><h5>Plataforma de Cargas Laborales</h5><small>UEN Programación y Control</small></div></div>
+        <div class="mock-actions"><button>⬇ Exportar</button><button>⬆ Importar</button><button>💻 Instalar</button></div>
+      </div>
+      <div class="mock-nav">
+        <span>Dashboard</span><span>Personas</span><span class="active">Actividades</span><span>Consolidado</span><span>Simulador</span><span>Parámetros</span><span>Factores</span><span>Ayuda</span>
+      </div>
+      <div class="mock-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h4 style="margin:0;color:var(--navy)">Actividades / proyectos</h4>
+          <button style="background:var(--gold);color:var(--navy);border:none;padding:6px 12px;border-radius:6px;font-weight:700;font-size:10px">+ Nueva actividad</button>
+        </div>
+        <table class="mock-table">
+          <thead><tr><th>ID</th><th>BPIP</th><th>Nombre</th><th>Persona</th><th>Rol</th><th>Carga</th><th>Estado</th><th>Crít.</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><strong>123456</strong></td><td>Acueducto Cantón X</td><td>Ana Jiménez</td><td>Líder de Proyecto</td><td><strong>78</strong></td><td><span class="mock-badge b-alta">Alta</span></td><td><span class="mock-badge b-normal">No</span></td></tr>
+            <tr><td>2</td><td><strong>123457</strong></td><td>Alcantarillado Zona Sur</td><td>Ana Jiménez</td><td>Líder de Proyecto</td><td><strong>67</strong></td><td><span class="mock-badge b-alta">Alta</span></td><td><span class="mock-badge b-excede">Sí</span></td></tr>
+            <tr><td>3</td><td><strong>123458</strong></td><td>Diseño Planta Tratamiento</td><td>Carlos Mora</td><td>Diseñador</td><td><strong>58</strong></td><td><span class="mock-badge b-normal">Normal</span></td><td><span class="mock-badge b-normal">No</span></td></tr>
+            <tr><td>4</td><td>N/A</td><td>Planos Línea Conducción</td><td>María Solís</td><td>Dibujante/Modelador</td><td><strong>45</strong></td><td><span class="mock-badge b-normal">Normal</span></td><td><span class="mock-badge b-normal">No</span></td></tr>
+            <tr><td>5</td><td><strong>123460</strong></td><td>Presupuesto PTAR</td><td>Luis Pérez</td><td>Presupuestista</td><td><strong>42</strong></td><td><span class="mock-badge b-normal">Normal</span></td><td><span class="mock-badge b-normal">No</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <h3>¿Cómo se calcula la carga de una actividad?</h3>
+  <p>Cada actividad se pondera con los <strong>factores propios del rol</strong>. El puntaje final es la suma de los valores seleccionados en cada factor. Ejemplo para un <strong>Líder de Proyecto</strong>:</p>
+
+  <table class="factor-table">
+    <thead><tr><th>Factor</th><th>Valor seleccionado</th><th>Puntos</th></tr></thead>
+    <tbody>
+      <tr><td>Fase del proyecto</td><td>Ejecución</td><td class="max">15</td></tr>
+      <tr><td>Complejidad técnica</td><td>Alta</td><td class="max">11</td></tr>
+      <tr><td>Magnitud económica</td><td>Alta</td><td class="max">7</td></tr>
+      <tr><td>Complejidad contractual</td><td>Múltiples contratos</td><td class="max">7</td></tr>
+      <tr><td>Riesgo</td><td>Alto</td><td class="max">7</td></tr>
+      <tr><td>Interesados</td><td>Varios institucionales</td><td class="max">4</td></tr>
+      <tr><td>Intensidad de coordinación</td><td>Alta</td><td class="max">7</td></tr>
+      <tr><td>Equipo</td><td>Grande</td><td class="max">4</td></tr>
+      <tr><td>Problemas / desviaciones</td><td>Varias desviaciones</td><td class="max">5</td></tr>
+      <tr><td>Criticidad institucional</td><td>Importante</td><td class="max">3</td></tr>
+      <tr style="background:#f0f4fa"><td colspan="2"><strong>Carga total de la actividad</strong></td><td class="max" style="font-size:14px">70</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout-info">🔍 <strong>Mapeo referencial:</strong> la fila de la actividad muestra <strong>BPIP + Nombre + Persona + Rol + Carga + Estado</strong>. Ese conjunto es exactamente la <em>referencia</em> que vincula un recurso con su carga.</div>
+
+  <div class="pg-foot"><span><strong>Plataforma de Cargas Laborales</strong> · UEN Programación y Control</span><span>Página 6</span></div>
+</div>
+
+<!-- ============ PÁGINA 7 · CONSOLIDADO ============ -->
+<div class="page">
+  <div class="sec-head">
+    <div class="sec-num">6</div>
+    <div><h2>Pantalla: Consolidado</h2><p>Vista agregada por recurso</p></div>
+  </div>
+
+  <p class="lead">El Consolidado muestra a <strong>todas las personas activas</strong> con su carga total, % de capacidad, estado del semáforo, actividades críticas y <strong>capacidad disponible</strong>. Es la vista ideal para planificación y reportes.</p>
+
+  <div class="frame">
+    <div class="frame-chrome">
+      <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+      <div class="urlbar">Plataforma de Cargas Laborales · AyA — Consolidado</div>
+    </div>
+    <div class="mock">
+      <div class="mock-header">
+        <div class="mock-brand"><div class="mock-logo">AyA</div><div><h5>Plataforma de Cargas Laborales</h5><small>UEN Programación y Control</small></div></div>
+        <div class="mock-actions"><button>⬇ Exportar</button><button>⬆ Importar</button><button>💻 Instalar</button></div>
+      </div>
+      <div class="mock-nav">
+        <span>Dashboard</span><span>Personas</span><span>Actividades</span><span class="active">Consolidado</span><span>Simulador</span><span>Parámetros</span><span>Factores</span><span>Ayuda</span>
+      </div>
+      <div class="mock-body">
+        <div class="mock-search"><input placeholder="Buscar por nombre o rol..." readonly></div>
+        <table class="mock-table">
+          <thead><tr><th>ID</th><th>Nombre</th><th>Rol</th><th>Act.</th><th>Carga</th><th>%</th><th>Estado</th><th>Crít.</th><th>Disponible</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Ana Jiménez</strong></td><td>Líder de Proyecto</td><td>3</td><td><strong>145</strong></td><td>145%</td><td><span class="mock-badge b-excede">Excede</span></td><td>2</td><td>0</td><td>NO ASIGNAR</td></tr>
+            <tr><td>5</td><td><strong>Sofía Vega</strong></td><td>Formulador</td><td>3</td><td><strong>88</strong></td><td>88%</td><td><span class="mock-badge b-muyalta">Muy alta</span></td><td>1</td><td>12</td><td>REVISAR</td></tr>
+            <tr><td>2</td><td><strong>Carlos Mora</strong></td><td>Diseñador</td><td>4</td><td><strong>78</strong></td><td>78%</td><td><span class="mock-badge b-alta">Alta</span></td><td>1</td><td>22</td><td>REVISAR</td></tr>
+            <tr><td>3</td><td><strong>María Solís</strong></td><td>Dibujante/Modelador</td><td>5</td><td><strong>55</strong></td><td>55%</td><td><span class="mock-badge b-normal">Normal</span></td><td>0</td><td>45</td><td>Puede evaluar</td></tr>
+            <tr><td>4</td><td><strong>Luis Pérez</strong></td><td>Presupuestista</td><td>2</td><td><strong>42</strong></td><td>42%</td><td><span class="mock-badge b-normal">Normal</span></td><td>0</td><td>58</td><td>Puede evaluar</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="benefit"><div class="icon">📈</div><h4>Ordenable por cualquier columna</h4><p>Haz clic en los encabezados para ordenar por carga, % de capacidad, actividades críticas o disponible. Ideal para priorizar decisiones.</p></div>
+    <div class="benefit"><div class="icon">🔎</div><h4>Búsqueda instantánea</h4><p>Filtra por nombre o rol para localizar rápidamente un recurso.</p></div>
+  </div>
+
+  <div class="pg-foot"><span><strong>Plataforma de Cargas Laborales</strong> · UEN Programación y Control</span><span>Página 7</span></div>
+</div>
+
+<!-- ============ PÁGINA 8 · SIMULADOR ============ -->
+<div class="page">
+  <div class="sec-head">
+    <div class="sec-num">7</div>
+    <div><h2>Pantalla: Simulador</h2><p>Probar antes de asignar</p></div>
+  </div>
+
+  <p class="lead">El Simulador permite <strong>evaluar el impacto de una nueva asignación</strong> sin tocar la base de datos. Selecciona una persona, ajusta los factores como si fueras a crear la actividad y observa la <strong>carga resultante</strong> y la <strong>decisión sugerida</strong>.</p>
+
+  <div class="frame">
+    <div class="frame-chrome">
+      <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+      <div class="urlbar">Plataforma de Cargas Laborales · AyA — Simulador</div>
+    </div>
+    <div class="mock">
+      <div class="mock-header">
+        <div class="mock-brand"><div class="mock-logo">AyA</div><div><h5>Plataforma de Cargas Laborales</h5><small>UEN Programación y Control</small></div></div>
+        <div class="mock-actions"><button>⬇ Exportar</button><button>⬆ Importar</button><button>💻 Instalar</button></div>
+      </div>
+      <div class="mock-nav">
+        <span>Dashboard</span><span>Personas</span><span>Actividades</span><span>Consolidado</span><span class="active">Simulador</span><span>Parámetros</span><span>Factores</span><span>Ayuda</span>
+      </div>
+      <div class="mock-body">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px;margin-bottom:12px">
+            <div><div style="font-size:9px;color:var(--soft);font-weight:700;margin-bottom:3px">Persona *</div><div style="padding:6px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:10px">Ana Jiménez (Líder)</div></div>
+            <div><div style="font-size:9px;color:var(--soft);font-weight:700;margin-bottom:3px">Carga actual</div><div style="padding:6px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:10px">145</div></div>
+            <div><div style="font-size:9px;color:var(--soft);font-weight:700;margin-bottom:3px">Capacidad</div><div style="padding:6px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:10px">100</div></div>
+            <div><div style="font-size:9px;color:var(--soft);font-weight:700;margin-bottom:3px">Disponible</div><div style="padding:6px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:10px">0</div></div>
+          </div>
+          <div style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:8px">Factores <span style="font-weight:400;color:var(--soft);font-size:10px">(rol: Líder de Proyecto)</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px">
+            <div style="padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:9.5px">Fase del proyecto: <strong>Diseño</strong></div>
+            <div style="padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:9.5px">Complejidad técnica: <strong>Media</strong></div>
+            <div style="padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:9.5px">Magnitud económica: <strong>Media</strong></div>
+            <div style="padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:9.5px">Complejidad contractual: <strong>Simple</strong></div>
+            <div style="padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:9.5px">Riesgo: <strong>Medio</strong></div>
+            <div style="padding:5px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:9.5px">Interesados: <strong>Varios</strong></div>
+          </div>
+          <div style="background:var(--bg);border:2px solid var(--gold);border-radius:8px;padding:12px;display:flex;gap:16px;justify-content:space-around;text-align:center">
+            <div><div style="font-size:20px;font-weight:800;color:var(--navy)">35</div><div style="font-size:9px;color:var(--soft)">Carga nueva</div></div>
+            <div><div style="font-size:20px;font-weight:800;color:var(--navy)">180</div><div style="font-size:9px;color:var(--soft)">Resultante</div></div>
+            <div><div style="font-size:14px;font-weight:800"><span class="mock-badge b-excede" style="font-size:11px;padding:4px 10px">Excede capacidad</span></div><div style="font-size:9px;color:var(--soft);margin-top:4px">Estado</div></div>
+            <div><div style="font-size:10px;font-weight:800;color:var(--danger)">NO ASIGNAR</div><div style="font-size:9px;color:var(--soft);margin-top:4px">Decisión</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="benefit"><div class="icon">🧪</div><h4>Sin tocar la base</h4><p>Prueba combinaciones de factores sin crear la actividad. Solo cuando confirmas, se registra.</p></div>
+    <div class="benefit"><div class="icon">🎯</div><h4>Decisión clara</h4><p>«NO ASIGNAR — excedería capacidad», «REVISAR — carga alta/muy alta» o «Puede asignarse».</p></div>
+  </div>
+
+  <div class="pg-foot"><span><strong>Plataforma de Cargas Laborales</strong> · UEN Programación y Control</span><span>Página 8</span></div>
+</div>
+
+<!-- ============ PÁGINA 9 · FACTORES ============ -->
+<div class="page">
+  <div class="sec-head">
+    <div class="sec-num">8</div>
+    <div><h2>Factores por rol</h2><p>El glosario que sustenta la ponderación</p></div>
+  </div>
+
+  <p class="lead">Cada rol tiene su propio <strong>conjunto de factores ponderados</strong>. Los factores están inspirados en la <strong>Ley Marco de Empleo Público (Ley 10159, art. 31)</strong> y en la metodología MIDEPLAN de medición de cargas.</p>
+
+  <table class="factor-table">
+    <thead><tr><th>Rol</th><th>Nº de factores</th><th>Puntaje mínimo</th><th>Puntaje máximo</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Líder de Proyecto</strong></td><td>10</td><td>~40</td><td class="max">~120</td></tr>
+      <tr><td><strong>Diseñador</strong></td><td>10</td><td>~33</td><td class="max">~126</td></tr>
+      <tr><td><strong>Dibujante/Modelador</strong></td><td>10</td><td>~30</td><td class="max">~131</td></tr>
+      <tr><td><strong>Presupuestista</strong></td><td>10</td><td>~33</td><td class="max">~128</td></tr>
+      <tr><td><strong>Formulador</strong></td><td>10</td><td>~35</td><td class="max">~130</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Ejemplo: factores del Líder de Proyecto</h3>
+  <table class="factor-table">
+    <thead><tr><th>Factor</th><th>Opciones (puntos)</th></tr></thead>
+    <tbody>
+      <tr><td>Fase del proyecto</td><td>Prefactibilidad 3 · Factibilidad 5 · Diseño 8 · Contratación 10 · Ejecución 15 · Cierre 6</td></tr>
+      <tr><td>Complejidad técnica</td><td>Baja 3 · Media 7 · Alta 11 · Muy alta 15</td></tr>
+      <tr><td>Magnitud económica</td><td>Baja 2 · Media 4 · Alta 7 · Muy alta 10</td></tr>
+      <tr><td>Complejidad contractual</td><td>Simple 2 · Complejo 4 · Múltiples 7 · Complejo+reclamos 10</td></tr>
+      <tr><td>Riesgo del proyecto</td><td>Bajo 2 · Medio 4 · Alto 7 · Crítico 10</td></tr>
+      <tr><td>Interesados</td><td>Pocos 2 · Varios 4 · Múltiples 7 · Alta conflictividad 10</td></tr>
+      <tr><td>Intensidad de coordinación</td><td>Baja 2 · Media 4 · Alta 7 · Muy alta 10</td></tr>
+      <tr><td>Tamaño del equipo</td><td>Pequeño 1 · Medio 3 · Grande 4 · Muy grande 5</td></tr>
+      <tr><td>Problemas / desviaciones</td><td>Estable 0 · Menores 2 · Varias 5 · Importantes 8 · Crisis 10</td></tr>
+      <tr><td>Criticidad institucional</td><td>Normal 1 · Importante 3 · Estratégico 5</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout-info">🎛️ <strong>Adaptativo:</strong> al seleccionar una persona en el modal de actividad, la plataforma carga automáticamente los factores correspondientes a su rol. No hay que recordar qué factor aplica a quién.</div>
+
+  <div class="pg-foot"><span><strong>Plataforma de Cargas Laborales</strong> · UEN Programación y Control</span><span>Página 9</span></div>
+</div>
+
+<!-- ============ PÁGINA 10 · PARÁMETROS Y SEMÁFORO ============ -->
+<div class="page">
+  <div class="sec-head">
+    <div class="sec-num">9</div>
+    <div><h2>Parámetros y semáforo</h2><p>Configuración de los umbrales</p></div>
+  </div>
+
+  <p class="lead">La pestaña <strong>Parámetros</strong> permite ajustar los umbrales del semáforo y la capacidad máxima por defecto. Los cambios afectan todas las vistas y se guardan en el navegador.</p>
+
+  <h3>Semáforo de carga</h3>
+  <div class="semaforo">
+    <div class="sema-card s-ok"><span class="range">0 – 60</span><span class="lbl">Normal</span></div>
+    <div class="sema-card s-alta"><span class="range">61 – 80</span><span class="lbl">Alta</span></div>
+    <div class="sema-card s-muyalta"><span class="range">81 – 100</span><span class="lbl">Muy alta</span></div>
+    <div class="sema-card s-excede"><span class="range">&gt; 100</span><span class="lbl">Excede capacidad</span></div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-chrome">
+      <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+      <div class="urlbar">Plataforma de Cargas Laborales · AyA — Parámetros</div>
+    </div>
+    <div class="mock">
+      <div class="mock-header">
+        <div class="mock-brand"><div class="mock-logo">AyA</div><div><h5>Plataforma de Cargas Laborales</h5><small>UEN Programación y Control</small></div></div>
+        <div class="mock-actions"><button>⬇ Exportar</button><button>⬆ Importar</button><button>💻 Instalar</button></div>
+      </div>
+      <div class="mock-nav">
+        <span>Dashboard</span><span>Personas</span><span>Actividades</span><span>Consolidado</span><span>Simulador</span><span class="active">Parámetros</span><span>Factores</span><span>Ayuda</span>
+      </div>
+      <div class="mock-body">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px">
+          <h4 style="margin:0 0 10px;color:var(--navy)">Parámetros editables</h4>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px">
+            <div><div style="font-size:9px;color:var(--soft);font-weight:700;margin-bottom:3px">Capacidad máxima</div><div style="padding:6px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:10px;font-weight:700">100</div></div>
+            <div><div style="font-size:9px;color:var(--soft);font-weight:700;margin-bottom:3px">Umbral Normal</div><div style="padding:6px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:10px;font-weight:700">60</div></div>
+            <div><div style="font-size:9px;color:var(--soft);font-weight:700;margin-bottom:3px">Umbral Alta</div><div style="padding:6px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:10px;font-weight:700">80</div></div>
+            <div><div style="font-size:9px;color:var(--soft);font-weight:700;margin-bottom:3px">Umbral Muy alta</div><div style="padding:6px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:10px;font-weight:700">100</div></div>
+            <div><div style="font-size:9px;color:var(--soft);font-weight:700;margin-bottom:3px">Máx. críticos</div><div style="padding:6px 8px;border:1.5px solid var(--border);border-radius:5px;background:var(--bg);font-size:10px;font-weight:700">3</div></div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button style="background:var(--navy);color:#fff;border:none;padding:7px 16px;border-radius:6px;font-weight:700;font-size:10px">Guardar</button>
+            <button style="background:transparent;border:1.5px solid var(--navy);color:var(--navy);padding:6px 14px;border-radius:6px;font-weight:700;font-size:10px">Restaurar defaults</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="benefit"><div class="icon">⚙️</div><h4>Calibrable</h4><p>Ajusta los umbrales según la realidad institucional. Por defecto: 60 / 80 / 100 y capacidad 100.</p></div>
+    <div class="benefit"><div class="icon">🔄</div><h4>Restaurable</h4><p>Botón «Restaurar defaults» para volver a los valores originales en un clic.</p></div>
+  </div>
+
+  <div class="pg-foot"><span><strong>Plataforma de Cargas Laborales</strong> · UEN Programación y Control</span><span>Página 10</span></div>
+</div>
+
+<!-- ============ PÁGINA 11 · FLUJO DE TRABAJO ============ -->
+<div class="page">
+  <div class="sec-head">
+    <div class="sec-num">10</div>
+    <div><h2>Flujo de trabajo</h2><p>De cero a informe institucional</p></div>
+  </div>
+
+  <p class="lead">Sigue este flujo recomendado para implantar la plataforma en la UEN. Seis pasos que van desde la configuración inicial hasta la generación de informes.</p>
+
+  <div class="flow">
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-box"><strong>Configurar parámetros</strong>Definir capacidad máxima, umbrales del semáforo y máximo de actividades críticas permitidas por persona.</div></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-box"><strong>Registrar personas</strong>Dar de alta a cada recurso con su rol, unidad, cargo y capacidad. El rol define qué factores se usarán.</div></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-box"><strong>Registrar actividades</strong>Para cada proyecto: BPIP, nombre, persona asignada y factores técnicos. La plataforma calcula la carga automáticamente.</div></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><div class="flow-num">4</div><div class="flow-box"><strong>Revisar Dashboard y Consolidado</strong>Ver el estado global (KPIs) y por recurso (tabla). Identificar sobrecargas y actividades críticas.</div></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-box"><strong>Simular antes de asignar</strong>Antes de asignar una nueva actividad, usar el Simulador para ver la carga resultante y la decisión sugerida.</div></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-box"><strong>Exportar informe</strong>Descargar Excel (.xlsx), Word (.docx) o PDF con el estado actual. Guardar respaldo JSON si se requiere.</div></div>
+  </div>
+
+  <div class="highlight">
+    <strong>💡 Recomendación:</strong> repetir los pasos 3–6 con periodicidad mensual para mantener el mapeo referencial actualizado y detectar tendencias de carga.
+  </div>
+
+  <div class="pg-foot"><span><strong>Plataforma de Cargas Laborales</strong> · UEN Programación y Control</span><span>Página 11</span></div>
+</div>
+
+<!-- ============ PÁGINA 12 · EXPORTACIÓN Y RESPALDO ============ -->
+<div class="page">
+  <div class="sec-head">
+    <div class="sec-num">11</div>
+    <div><h2>Exportación y respaldo</h2><p>Formatos institucionales reales</p></div>
+  </div>
+
+  <p class="lead">La plataforma genera <strong>archivos en formatos reales</strong> (no HTML renombrado). Esto permite abrirlos en Excel, Word y visores PDF sin advertencias.</p>
+
+  <div class="grid-3">
+    <div class="benefit">
+      <div class="icon">📊</div>
+      <h4>Excel (.xlsx)</h4>
+      <p>Generado con <strong>SheetJS</strong>. Incluye 3 hojas: Indicadores, Cargas por persona y Actividades. Formato OOXML real.</p>
+    </div>
+    <div class="benefit">
+      <div class="icon">📄</div>
+      <h4>Word (.docx)</h4>
+      <p>Generado con la librería <strong>docx</strong>. Documento WordprocessingML real con tablas, encabezados y estilos.</p>
+    </div>
+    <div class="benefit">
+      <div class="icon">📕</div>
+      <h4>PDF</h4>
+      <p>Generado con <strong>jsPDF + autoTable</strong>. Descarga directa con tabla de colores por estado. Fallback a impresión si falla.</p>
+    </div>
+  </div>
+
+  <h3>¿Dónde están los botones?</h3>
+  <ul>
+    <li><strong>Dashboard</strong> → debajo de los KPIs: botones <em>📊 Excel (.xlsx)</em>, <em>📄 Word (.docx)</em>, <em>📕 PDF</em>.</li>
+    <li><strong>Cabecera</strong> → botones <em>⬇ Exportar JSON</em>, <em>⬆ Importar</em>, <em>💻 Instalar en Escritorio</em>.</li>
+  </ul>
+
+  <h3>Respaldo JSON</h3>
+  <p>El botón <strong>⬇ Exportar JSON</strong> descarga un archivo con todo el estado: personas, actividades y parámetros. El botón <strong>⬆ Importar</strong> permite restaurar ese respaldo en otro navegador o equipo.</p>
+
+  <div class="callout-info">💾 <strong>Persistencia:</strong> los datos se guardan automáticamente en <code>localStorage</code> del navegador. Cada cambio (crear persona, actividad, parámetro) se persiste de inmediato. Para respaldo permanente, usa Exportar JSON.</div>
+
+  <h3>Instalación en Escritorio</h3>
+  <ul>
+    <li>Si el navegador lo permite (HTTPS + PWA), el botón <strong>💻 Instalar en Escritorio</strong> abre el diálogo nativo de instalación.</li>
+    <li>Si se abre como archivo local (<code>file://</code>), descarga un acceso directo <code>.url</code> que puedes mover al escritorio.</li>
+  </ul>
+
+  <div class="pg-foot"><span><strong>Plataforma de Cargas Laborales</strong> · UEN Programación y Control</span><span>Página 12</span></div>
+</div>
+
+<!-- ============ PÁGINA 13 · CIERRE ============ -->
+<div class="page closing">
+  <h2>Mapeo referencial<br>para decidir mejor</h2>
+  <p>La Plataforma de Cargas Laborales convierte la asignación de proyectos en una decisión <strong>trazable, cuantificada y documentada</strong>. Cada persona, cada actividad y cada BPIP quedan vinculados en un mapa vivo que la UEN Programación y Control puede consultar, simular y exportar.</p>
+  <p style="margin-top:20px"><strong>Menos intuición. Más evidencia.</strong></p>
+  <div class="badge-row">
+    <span>🗺️ Mapeo referencial</span>
+    <span>🛡️ Prevención de sobrecargas</span>
+    <span>🧪 Simulación</span>
+    <span>📤 Exportación real</span>
+    <span>⚖️ Ley 10159</span>
+  </div>
+  <p style="margin-top:36px;font-size:11px;color:#9fb0d0">UEN Programación y Control · Instituto Costarricense de Acueductos y Alcantarillados<br>Documento de referencia · Versión 1.0 · 2025</p>
+</div>
+
+</div><!-- /#report -->
+
+<script>
+function downloadPDF() {
+  if (typeof html2pdf === 'undefined') {
+    alert('No se pudo cargar html2pdf. Verifique su conexión a Internet o use el botón "Imprimir / Guardar como PDF".');
+    return;
+  }
+  const element = document.getElementById('report');
+  const opt = {
+    margin: 0,
+    filename: 'Guia_Plataforma_Cargas_AyA.pdf',
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, logging: false },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: ['css', 'legacy'] }
+  };
+  html2pdf().set(opt).from(element).save().then(() => {
+    // ok
+  }).catch(err => {
+    alert('Error generando PDF: ' + err.message + '\n\nUse el botón "Imprimir / Guardar como PDF".');
+  });
+}
+</script>
+</body>
+</html>
