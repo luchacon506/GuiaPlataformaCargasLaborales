@@ -1,0 +1,2 @@
+# GuiaPlataformaCargasLaborales
+Guía de herramienta
